@@ -1405,7 +1405,14 @@ function crAgregarArticulo(){
   crArticulosTemp.push({desc:'',precio:0,ubicacion:'',enBodega:false});
   crRenderArticulos();
 }
-function crQuitarArticulo(i){crArticulosTemp.splice(i,1);crRenderArticulos()}
+function crSumarMonto(){
+  var t=crArticulosTemp.reduce(function(x,a){return x+(Number(a.precio)||0)},0);
+  t=Math.round(t*100)/100;
+  var el=$('cr_monto');if(!el)return;
+  if(t>0)el.value=String(t);
+  else if(!edCrId)el.value='';
+}
+function crQuitarArticulo(i){crArticulosTemp.splice(i,1);crRenderArticulos();crSumarMonto()}
 function crUbicSelect(i,actual){
   var l=ubicLista(),a=String(actual||'').trim();
   return '<select style="margin:0" onchange="crUbicCambio('+i+',this)"><option value="">Sin ubicación</option>'+
@@ -1425,7 +1432,7 @@ function crRenderArticulos(){
     return '<div class="dash-panel" style="padding:10px;margin:0 0 8px;border-radius:11px">'
       +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px"><b>Artículo '+(i+1)+'</b><button type="button" class="btn-sm bad" onclick="crQuitarArticulo('+i+')">Eliminar</button></div>'
       +'<label class="fld-lbl">Descripción</label><input value="'+esc(a.desc)+'" placeholder="Nombre del artículo" oninput="crArticulosTemp['+i+'].desc=this.value">'
-      +'<label class="fld-lbl">Precio del artículo (₡)</label><input type="number" inputmode="decimal" step="0.01" min="0" value="'+(a.precio||'')+'" placeholder="0.00" oninput="crArticulosTemp['+i+'].precio=parseFloat(this.value)||0">'
+      +'<label class="fld-lbl">Precio del artículo (₡)</label><input type="number" inputmode="decimal" step="0.01" min="0" value="'+(a.precio||'')+'" placeholder="0.00" oninput="crArticulosTemp['+i+'].precio=parseFloat(this.value)||0;crSumarMonto()">'
       +'<label class="fld-lbl">Ubicación</label>'+crUbicSelect(i,a.ubicacion)
       +'<label class="chk" style="margin:8px 0 0"><input type="checkbox" '+(a.enBodega?'checked':'')+' onchange="crArticulosTemp['+i+'].enBodega=this.checked"> Ya está en bodega</label>'
       +'</div>';
