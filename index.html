@@ -1576,7 +1576,7 @@ function reciboHTML(c){
   return '<div style="color:#000;background:#fff;font-family:Arial,sans-serif;max-width:7in;padding:24px;font-size:14px;line-height:1.4">'
     +'<div style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px"><img src="'+LOGO+'" alt="" style="width:70px;height:70px;border-radius:50%"><div><div style="font-size:22px;font-weight:bold">Little Nani</div><div>Recibo de apartado'+(c.num?' #'+esc(c.num):'')+'</div></div></div>'
     +'<div><b>Cliente:</b> '+esc(c.nombre)+(c.tel?' · Tel: '+esc(c.tel):'')+'</div>'
-    +'<div><b>Artículos:</b>'+crArticulosDe(c).map(function(a){return '<div style="padding:3px 0">• '+esc(a.desc)+(a.precio?' — ₡'+money(a.precio):'')+' · '+(a.enBodega?'En bodega':'Pendiente de bodega')+' · '+esc(a.ubicacion||'Sin ubicación')+'</div>'}).join('')+'</div>'
+    +'<div><b>Artículos:</b>'+crArticulosDe(c).map(function(a){return '<div style="padding:3px 0">• '+esc(a.desc)+(a.precio?' — ₡'+money(a.precio):'')+'</div>'}).join('')+'</div>'
     +'<div><b>Fecha de inicio:</b> '+shDot(c.fecha)+(lim?' · <b>Fecha límite:</b> '+shDot(lim):'')+'</div>'
     +'<table style="width:100%;min-width:0;border-collapse:collapse;margin:14px 0;font-size:14px"><thead><tr><th style="text-align:left;border-bottom:2px solid #000;padding:6px 4px;color:#000">Fecha del abono</th><th style="text-align:right;border-bottom:2px solid #000;padding:6px 4px;color:#000">Monto</th></tr></thead><tbody>'+rows+'</tbody></table>'
     +'<div style="text-align:right;font-size:15px"><div>Monto total: <b>₡'+money(c.monto)+'</b></div><div>Total abonado: <b>₡'+money(c.pagado)+'</b></div><div style="font-size:18px;margin-top:4px">Saldo pendiente: <b>₡'+money(pend)+'</b></div></div>'
@@ -1713,7 +1713,7 @@ function enviarReporteCliente(id){
   var diasPlazo = parseInt(c.plazo) || 0;
   var fechaLimite = diasPlazo > 0 ? addDays(c.fecha, diasPlazo) : '';
   var txt = '¡Hola ' + c.nombre + '! 👋 Le escribimos de *Little Nani* para compartirle el estado de su apartado' + (c.num ? ' #' + c.num : '') + ':\n\n'
-          + '📦 *Artículos:*\n' + crArticulosDe(c).map(function(a){return '• '+a.desc+(a.precio?' — ₡'+money(a.precio):'')+' | '+(a.enBodega?'En bodega':'Pendiente de bodega')+' | '+(a.ubicacion||'Sin ubicación')}).join('\n') + '\n'
+          + '📦 *Artículos:*\n' + crArticulosDe(c).map(function(a){return '• '+a.desc+(a.precio?' — ₡'+money(a.precio):'')}).join('\n') + '\n'
           + '📅 *Fecha de inicio:* ' + shDot(c.fecha) + '\n'
           + (fechaLimite ? '⏰ *Fecha límite:* ' + shDot(fechaLimite) + ' (' + diasPlazo + ' días de plazo)\n' : '')
           + abonosTxt(c)
@@ -1753,7 +1753,7 @@ function mensajeAtraso(c){
   var pend=Math.round((c.monto-c.pagado)*100)/100,lim=addDays(c.fecha,parseInt(c.plazo)||0);
   var dias=Math.round((new Date(today()+'T00:00')-new Date(lim+'T00:00'))/86400000);
   return '¡Hola '+c.nombre+'! 👋 Le escribimos de *Little Nani* para recordarle que el plazo de su apartado'+(c.num?' #'+c.num:'')+' venció el '+shDot(lim)+' (hace '+dias+(dias===1?' día':' días')+').\n\n'
-    +'📦 *Artículos:*\n'+crArticulosDe(c).map(function(a){return '• '+a.desc+(a.precio?' — ₡'+money(a.precio):'')+' | '+(a.enBodega?'En bodega':'Pendiente de bodega')+' | '+(a.ubicacion||'Sin ubicación')}).join('\n')+'\n'
+    +'📦 *Artículos:*\n'+crArticulosDe(c).map(function(a){return '• '+a.desc+(a.precio?' — ₡'+money(a.precio):'')}).join('\n')+'\n'
     +'💰 *Monto total:* ₡'+money(c.monto)+'\n'
     +'✅ *Abonado:* ₡'+money(c.pagado)+'\n'
     +'⏳ *Saldo pendiente:* ₡'+money(pend)+'\n\n'
