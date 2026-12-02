@@ -1121,7 +1121,7 @@ function casaSaldoMesPorFecha(m){
 }
 function casaMesAnteriorKey(){
   var m=(S.casaPeriodoActivo?today().slice(0,7):casaMesKey().slice(0,7)),p=m.split('-');
-  if(p.length!==2||!/^\\d{4}$/.test(p[0])||!/^\\d{2}$/.test(p[1]))return '';
+  if(p.length!==2||!/^[0-9]{4}$/.test(p[0])||!/^[0-9]{2}$/.test(p[1]))return '';
   var d=new Date(Number(p[0]),Number(p[1])-2,1);
   return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
 }
