@@ -4183,7 +4183,19 @@ function render(){
   var _keep = keepForm ? formCapture() : null, _sy = keepForm ? (window.pageYOffset||0) : 0;
 
   document.body.className=RO?'ro':'';
-  var wi=S.items.filter(function(i){return wk(i.d)===W}),list=wi.filter(function(i){return i.t===tab}).sort(function(a,b){return a.d<b.d?1:-1});
+  var wi=S.items.filter(function(i){return wk(i.d)===W}),list=wi.filter(function(i){return i.t===tab});
+  // En Facturas también incluir cuentas por pagar de la semana que no tengan
+  // su movimiento espejo en S.items. El ID evita duplicar facturas existentes.
+  if(tab==='f'){
+    var itemIds={};list.forEach(function(i){itemIds[i.id]=1});
+    (S.cxp||[]).forEach(function(c){
+      if(c.d&&wk(c.d)===W&&!itemIds[c.id]){
+        list.push({id:c.id,t:'f',d:c.d,n:c.p||'Sin proveedor',a:Number(c.a)||0,e:!!c.e,j:c.j||'',_cxOnly:true});
+        itemIds[c.id]=1;
+      }
+    });
+  }
+  list.sort(function(a,b){return a.d<b.d?1:-1});
   var tot=list.reduce(function(x,i){return x+i.a},0);
   var h='<div class="hd"><img src="'+LOGO+'" alt="Logo de Little Nani"><div><h1>Little Nani</h1><span class="mu">Gestión financiera</span></div><button class="lo" onclick="out()">Salir</button></div><div class="tabs">';
   
@@ -4245,7 +4257,9 @@ function render(){
     h+='<h2>Movimientos de la semana ('+list.length+')</h2><div class="dash-panel">';
     if(!list.length) h+='<p class="mu" style="margin:4px 0">Sin movimientos esta semana.</p>';
     list.forEach(function(i){
-      h+='<div class="it"><div class="t"><b>₡'+money(i.a)+'</b>'+(tab==='f'?'<span class="bd '+(i.e?'ok':'')+'">'+(i.e?'Electrónica':'No elec.')+'</span>':'')+(tab==='g'&&i.c?'<span class="bd">'+esc(i.c)+'</span>':'')+'<small>'+shDot(i.d)+(i.n?' · '+esc(i.n):'')+(i.j?' · Céd. '+esc(i.j):'')+'</small></div><button onclick="eds(\''+i.id+'\')">Editar</button><button class="bad" onclick="del(\''+i.id+'\')">'+(pend===i.id?'¿Borrar?':'✕')+'</button></div>';
+      var cx=tab==='f'?cxGet(i.id):null;
+      var cxEstado=cx?(cxSaldo(cx)>0?'Pendiente de pago':'Pagada'):'';
+      h+='<div class="it"><div class="t"><b>₡'+money(i.a)+'</b>'+(tab==='f'?'<span class="bd '+(i.e?'ok':'')+'">'+(i.e?'Electrónica':'No elec.')+'</span>'+(cx?'<span class="bd '+(cxSaldo(cx)>0?'':'ok')+'">'+cxEstado+'</span>':''):'')+(tab==='g'&&i.c?'<span class="bd">'+esc(i.c)+'</span>':'')+'<small>'+shDot(i.d)+(i.n?' · '+esc(i.n):'')+(i.j?' · Céd. '+esc(i.j):'')+'</small></div>'+(i._cxOnly?'<button onclick="edCxId=\''+i.id+'\';go(\'cx\')">Ver / editar</button>':'<button onclick="eds(\''+i.id+'\')">Editar</button><button class="bad" onclick="del(\''+i.id+'\')">'+(pend===i.id?'¿Borrar?':'✕')+'</button>')+'</div>';
     });
     h+='</div>';
   }
